@@ -85,6 +85,20 @@ async function finalizarPedido(){
   const originalLabel = whatsBtn.textContent;
   whatsBtn.textContent = 'Enviando pedido...';
 
+  // Navegadores bloqueiam janelas abertas DEPOIS de uma espera de rede (viram "pop-up").
+  // Por isso a aba do WhatsApp é aberta agora, dentro do clique, e só recebe o endereço
+  // quando o pedido estiver salvo. Se o navegador não deixar, o botão da tela de
+  // confirmação abre o WhatsApp.
+  let waWin = null;
+  try{
+    waWin = window.open('', '_blank');
+    if(waWin && waWin.document){
+      waWin.document.write('<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+        '<body style="font-family:Georgia,serif;background:#FAF4E8;color:#2B2419;display:flex;min-height:90vh;align-items:center;justify-content:center;text-align:center;padding:24px">' +
+        '<p>Registrando o seu pedido… 🌹<br><small>Em instantes o WhatsApp abre com a mensagem pronta.</small></p></body>');
+    }
+  }catch(e){ waWin = null; }
+
   try{
     const expectedTotal = cartTotalWithCoupon();
     const couponCode = appliedCoupon; // null se não houver cupom aplicado
@@ -132,12 +146,18 @@ async function finalizarPedido(){
     const finalTotal = (created.total != null) ? Number(created.total) : expectedTotal;
     const finalDiscount = (created.discount != null) ? Number(created.discount) : cartDiscount();
     const whatsappUrl = buildWhatsAppUrl(orderNumber, name, finalTotal, finalDiscount, couponCode);
-    window.open(whatsappUrl, '_blank');
+    if(waWin && !waWin.closed){
+      waWin.location.href = whatsappUrl;               // aba já aberta no clique: só manda para o WhatsApp
+    } else {
+      window.open(whatsappUrl, '_blank');              // plano B (pode ser bloqueado — o botão abaixo resolve)
+    }
 
     // show a confirmation screen instead of silently closing the modal —
     // if the WhatsApp tab didn't open (common on iOS Safari) the customer
     // still sees their order was saved and gets a button to retry it
     showCheckoutSuccess(orderNumber, whatsappUrl);
+    const successBtn = document.getElementById('successWhatsBtn');
+    if(successBtn) successBtn.textContent = 'Abrir o WhatsApp e enviar o pedido';
 
     // reset the cart (and coupon) for a clean next visit
     cart = [];
@@ -149,6 +169,7 @@ async function finalizarPedido(){
     document.getElementById('buyerNotes').value = '';
 
   } catch(err){
+    try{ if(waWin && !waWin.closed) waWin.close(); }catch(e){}
     console.error('Erro ao salvar pedido:', err);
     if(err && err.message === 'TIMEOUT'){
       errorEl.textContent = 'A conexão está demorando mais que o normal. Verifique sua internet e tente novamente — se o problema continuar, chame a gente no WhatsApp.';
