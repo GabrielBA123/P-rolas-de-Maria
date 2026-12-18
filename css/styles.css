@@ -189,6 +189,11 @@
   /* slide só com a arte (o texto já faz parte da imagem 1600x700): mostra inteira, sem cortar nem escrever por cima */
   .carousel-slide.is-art{aspect-ratio:16/7;min-height:0;background:#FAF4E8;}
   .carousel-slide.is-art img{object-fit:contain;}
+  /* celular: a arte tem uma versão mais alta (7:5) que preenche o espaço, sem bordas */
+  @media (max-width:760px){
+    .carousel-slide.is-art.has-mobile{aspect-ratio:7/5;}
+    .carousel-slide.is-art.has-mobile img{object-fit:cover;}
+  }
   .carousel-slide-promo{display:flex;flex-direction:column;}
   .carousel-promo-image{position:relative;flex:1;min-height:0;overflow:hidden;}
   .carousel-promo-image img{position:static;width:100%;height:100%;object-fit:contain;background:#F3EAD8;display:block;}

@@ -34,7 +34,7 @@ async function loadSlides(){
   slideProducts.forEach(function(prod){
     (prod.product_images || []).slice().sort(function(a, b){ return a.sort_order - b.sort_order; }).forEach(function(im){ add(im.url, prod.name); });
   });
-  slideList.forEach(function(sl){ add(sl.image_url, sl.title); });
+  slideList.forEach(function(sl){ add(sl.image_url, sl.title); add(sl.mobile_image_url, (sl.title || '') + ' (celular)'); });
 
   slideLoaded = true;
   renderSlides();
@@ -124,6 +124,8 @@ function openSlideEditor(id){
     image_url: s ? s.image_url : '',
     image_only: s ? !!s.image_only : false,
     hasArtColumn: !!(s && ('image_only' in s)),      // o banco já tem a coluna (SQL do Natal já rodou)
+    mobile_image_url: s ? (s.mobile_image_url || '') : '',
+    hasMobileColumn: !!(s && ('mobile_image_url' in s)),
     pendingFile: null,
     pendingPreview: null,
     eyebrow: s && s.eyebrow || '',
@@ -153,6 +155,7 @@ function collectSlideForm(){
   d.linkCustom = root.querySelector('#sf-linkcustom').value;
   d.active = root.querySelector('#sf-active').checked;
   const art = root.querySelector('#sf-art'); if(art) d.image_only = art.checked;
+  const mob = root.querySelector('#sf-mobile'); if(mob) d.mobile_image_url = mob.value;
 }
 
 function slidePreviewUrl(d){ return d.pendingPreview || d.image_url; }
@@ -189,6 +192,9 @@ function renderSlideEditor(){
     '<div class="ed-section">' +
       '<h3>Textos</h3>' +
       '<div class="ed-checks" style="margin-bottom:10px;"><label class="ed-check"><input type="checkbox" id="sf-art"' + (d.image_only ? ' checked' : '') + ' onchange="slideArtChanged()"><span>Slide só com imagem (a arte já tem os textos; não escreve nada por cima)</span></label></div>' +
+      (d.image_only ? '<div class="ed-field"><label for="sf-mobile">Imagem para celular (opcional, mais alta: 1400×1000)</label><select id="sf-mobile"><option value="">Usar a mesma imagem</option>' +
+        slidePhotoChoices.map(function(ph){ return '<option value="' + escapeHtml(ph.url) + '"' + (ph.url === d.mobile_image_url ? ' selected' : '') + '>' + escapeHtml(String(ph.url).split('/').pop()) + '</option>'; }).join('') +
+        '</select></div>' : '') +
       '<div class="ed-field"><label for="sf-title">Título*' + (d.image_only ? ' (só descreve a imagem, não aparece na tela)' : '') + '</label><input type="text" id="sf-title" maxlength="80" value="' + escapeHtml(d.title) + '" oninput="slideLivePreview()"></div>' +
       '<div class="ed-field"><label for="sf-text">Frase de apoio</label><input type="text" id="sf-text" maxlength="160" value="' + escapeHtml(d.text) + '" oninput="slideLivePreview()" placeholder="Ex.: Feitos à mão, um a um."></div>' +
       '<div class="ed-grid">' +
@@ -269,6 +275,7 @@ async function saveSlide(){
       cta_text: d.cta_text.trim() || null, link: link, active: d.active, sort_order: d.sort_order
     };
     if(d.image_only || d.hasArtColumn) row.image_only = !!d.image_only;   // só envia se o banco já tem a coluna
+    if(d.mobile_image_url || d.hasMobileColumn) row.mobile_image_url = d.mobile_image_url || null;
     if(d.isNew){
       const r = await sb.from('carousel_slides').insert(row);
       if(r.error) throw r.error;

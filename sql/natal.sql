@@ -282,11 +282,12 @@ on conflict (coupon_code, product_id) do update set promo_price = excluded.promo
 -- 3) carrossel da home: 5 artes (só imagem) na frente dos outros slides:
 --    destaque, 3 de preços e "como usar o cupom". As imagens vêm junto no zip.
 alter table public.carousel_slides add column if not exists image_only boolean not null default false;
+alter table public.carousel_slides add column if not exists mobile_image_url text check (mobile_image_url is null or char_length(mobile_image_url) <= 600);   -- versão da arte para celular (7:5)
 
 delete from public.carousel_slides where image_url = 'assets/images/natal-promo.jpg';   -- versão anterior do slide
 
-insert into public.carousel_slides (sort_order, image_url, title, link, image_only)
-select v.ord, v.img, v.t, '#produtos', true
+insert into public.carousel_slides (sort_order, image_url, mobile_image_url, title, link, image_only)
+select v.ord, v.img, replace(v.img, '.jpg', '-m.jpg'), v.t, '#produtos', true
 from (values
   (1, 'assets/images/natal-slide-1.jpg', 'Cupom NATAL: preços especiais em todos os produtos'),
   (2, 'assets/images/natal-slide-2.jpg', 'Cupom NATAL: Terço de Corrente, Imagem, Terço N. S. Aparecida e Emborrachado'),
@@ -295,5 +296,10 @@ from (values
   (5, 'assets/images/natal-slide-5.jpg', 'Como usar o cupom NATAL: finalizar o pedido e digitar NATAL no campo Cupom')
 ) as v(ord, img, t)
 where not exists (select 1 from public.carousel_slides c where c.image_url = v.img);
+
+-- quem já tinha os 5 slides (versão anterior deste arquivo) recebe a versão do celular
+update public.carousel_slides
+   set mobile_image_url = replace(image_url, '.jpg', '-m.jpg')
+ where image_url like 'assets/images/natal-slide-_.jpg' and mobile_image_url is null;
 
 commit;

@@ -219,6 +219,9 @@ slide, atualize quando o preço mudar.
 Marcando **"Slide só com imagem"**, o slide mostra só a arte (com 1600×700 pixels, o
 texto já faz parte da imagem) e não escreve título nem frase por cima. As artes do
 Natal (`assets/images/natal-slide-1..5.jpg`) usam esse modo.
+Cada arte tem uma versão para celular, mais alta (1400×1000, proporção 7:5,
+`natal-slide-N-m.jpg`), que o site usa só em telas pequenas para a arte ocupar mais
+espaço, sem bordas. No painel, o campo "Imagem para celular" escolhe essa versão.
 
 **Pedidos:** no detalhe do pedido, **"Falar com a cliente"** abre o WhatsApp
 com mensagem pronta (cobrar Pix, pagamento recebido, em preparação, enviado

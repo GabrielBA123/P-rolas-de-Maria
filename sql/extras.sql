@@ -28,6 +28,7 @@ create table if not exists public.carousel_slides (
 );
 create index if not exists carousel_slides_sort_idx on public.carousel_slides (sort_order);
 alter table public.carousel_slides add column if not exists image_only boolean not null default false;   -- slide só com a arte (sem texto por cima)
+alter table public.carousel_slides add column if not exists mobile_image_url text check (mobile_image_url is null or char_length(mobile_image_url) <= 600);   -- versão da arte para celular (7:5)
 
 alter table public.carousel_slides enable row level security;
 

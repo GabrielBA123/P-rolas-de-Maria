@@ -20,8 +20,12 @@
   function slideHtml(s){
     var external = /^https:\/\//.test(s.link) && s.link.indexOf('perolas-de-maria') === -1;
     if(s.image_only){          // arte pronta: só a imagem (o título vira a descrição para leitores de tela)
-      return '<a class="carousel-slide is-art" href="' + esc(safeLink(s.link)) + '"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' +
-        '<img src="' + esc(PDMRender.imgUrl(s.image_url)) + '" alt="' + esc(s.title) + '"></a>';
+      var img = '<img src="' + esc(PDMRender.imgUrl(s.image_url)) + '" alt="' + esc(s.title) + '">';
+      var hasMobile = !!s.mobile_image_url;     // versão mais alta (7:5) só para telas de celular
+      var pic = hasMobile
+        ? '<picture><source media="(max-width:760px)" srcset="' + esc(PDMRender.imgUrl(s.mobile_image_url)) + '">' + img + '</picture>'
+        : img;
+      return '<a class="carousel-slide is-art' + (hasMobile ? ' has-mobile' : '') + '" href="' + esc(safeLink(s.link)) + '"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' + pic + '</a>';
     }
     return '<a class="carousel-slide" href="' + esc(safeLink(s.link)) + '"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' +
       '<img src="' + esc(PDMRender.imgUrl(s.image_url)) + '" alt="' + esc(s.title) + '">' +
