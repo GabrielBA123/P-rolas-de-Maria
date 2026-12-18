@@ -51,7 +51,7 @@ function renderSlides(){
       '<img class="slide-thumb" src="' + escapeHtml(slideImgSrc(s.image_url)) + '" alt="">' +
       '<div class="prod-main">' +
         '<div class="prod-name">' + escapeHtml(s.title) + '</div>' +
-        '<div class="prod-meta">' + (s.eyebrow ? '<span class="chip">' + escapeHtml(s.eyebrow) + '</span>' : '') +
+        '<div class="prod-meta">' + (s.image_only ? '<span class="chip">só imagem</span>' : '') + (s.eyebrow ? '<span class="chip">' + escapeHtml(s.eyebrow) + '</span>' : '') +
           '<span>' + escapeHtml(s.text || '') + '</span></div>' +
       '</div>' +
       '<div class="prod-actions">' +
@@ -122,6 +122,8 @@ function openSlideEditor(id){
     id: s ? s.id : null,
     isNew: !s,
     image_url: s ? s.image_url : '',
+    image_only: s ? !!s.image_only : false,
+    hasArtColumn: !!(s && ('image_only' in s)),      // o banco já tem a coluna (SQL do Natal já rodou)
     pendingFile: null,
     pendingPreview: null,
     eyebrow: s && s.eyebrow || '',
@@ -150,6 +152,7 @@ function collectSlideForm(){
   d.linkChoice = root.querySelector('#sf-link').value;
   d.linkCustom = root.querySelector('#sf-linkcustom').value;
   d.active = root.querySelector('#sf-active').checked;
+  const art = root.querySelector('#sf-art'); if(art) d.image_only = art.checked;
 }
 
 function slidePreviewUrl(d){ return d.pendingPreview || d.image_url; }
@@ -173,8 +176,8 @@ function renderSlideEditor(){
 
   document.getElementById('slidePanelBody').innerHTML =
     '<div class="slide-preview">' +
-      (slidePreviewUrl(d) ? '<img src="' + escapeHtml(slideImgSrc(slidePreviewUrl(d))) + '" alt="">' : '') +
-      '<div class="ov"><small>' + escapeHtml(d.eyebrow) + '</small><strong>' + escapeHtml(d.title || 'Título do slide') + '</strong><span>' + escapeHtml(d.text) + '</span><span style="color:var(--gold-light);font-weight:600;">' + escapeHtml(d.cta_text) + '</span></div>' +
+      (slidePreviewUrl(d) ? '<img src="' + escapeHtml(slideImgSrc(slidePreviewUrl(d))) + '" alt=""' + (d.image_only ? ' style="object-fit:contain;background:#FAF4E8"' : '') + '>' : '') +
+      (d.image_only ? '' : '<div class="ov"><small>' + escapeHtml(d.eyebrow) + '</small><strong>' + escapeHtml(d.title || 'Título do slide') + '</strong><span>' + escapeHtml(d.text) + '</span><span style="color:var(--gold-light);font-weight:600;">' + escapeHtml(d.cta_text) + '</span></div>') +
     '</div>' +
     '<div class="ed-section">' +
       '<h3>Imagem</h3>' +
@@ -185,7 +188,8 @@ function renderSlideEditor(){
     '</div>' +
     '<div class="ed-section">' +
       '<h3>Textos</h3>' +
-      '<div class="ed-field"><label for="sf-title">Título*</label><input type="text" id="sf-title" maxlength="80" value="' + escapeHtml(d.title) + '" oninput="slideLivePreview()"></div>' +
+      '<div class="ed-checks" style="margin-bottom:10px;"><label class="ed-check"><input type="checkbox" id="sf-art"' + (d.image_only ? ' checked' : '') + ' onchange="slideArtChanged()"><span>Slide só com imagem (a arte já tem os textos; não escreve nada por cima)</span></label></div>' +
+      '<div class="ed-field"><label for="sf-title">Título*' + (d.image_only ? ' (só descreve a imagem, não aparece na tela)' : '') + '</label><input type="text" id="sf-title" maxlength="80" value="' + escapeHtml(d.title) + '" oninput="slideLivePreview()"></div>' +
       '<div class="ed-field"><label for="sf-text">Frase de apoio</label><input type="text" id="sf-text" maxlength="160" value="' + escapeHtml(d.text) + '" oninput="slideLivePreview()" placeholder="Ex.: Feitos à mão, um a um."></div>' +
       '<div class="ed-grid">' +
         '<div class="ed-field"><label for="sf-eyebrow">Etiqueta pequena</label><input type="text" id="sf-eyebrow" maxlength="40" value="' + escapeHtml(d.eyebrow) + '" oninput="slideLivePreview()" placeholder="Ex.: ✦ Novidade"></div>' +
@@ -216,6 +220,10 @@ function slideLivePreview(){
   if(!ov) return;
   ov.innerHTML = '<small>' + escapeHtml(d.eyebrow) + '</small><strong>' + escapeHtml(d.title || 'Título do slide') + '</strong><span>' + escapeHtml(d.text) +
     '</span><span style="color:var(--gold-light);font-weight:600;">' + escapeHtml(d.cta_text) + '</span>';
+}
+function slideArtChanged(){
+  collectSlideForm();
+  renderSlideEditor();
 }
 function slideLinkChanged(){
   const v = document.getElementById('sf-link').value;
@@ -260,6 +268,7 @@ async function saveSlide(){
       image_url: d.image_url, eyebrow: d.eyebrow.trim() || null, title: d.title.trim(), text: d.text.trim() || null,
       cta_text: d.cta_text.trim() || null, link: link, active: d.active, sort_order: d.sort_order
     };
+    if(d.image_only || d.hasArtColumn) row.image_only = !!d.image_only;   // só envia se o banco já tem a coluna
     if(d.isNew){
       const r = await sb.from('carousel_slides').insert(row);
       if(r.error) throw r.error;

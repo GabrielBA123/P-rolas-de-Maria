@@ -35,6 +35,9 @@ function recordOrderTime(){
   }catch(e){ /* sessionStorage unavailable — skip, DB rate limit still applies */ }
 }
 
+// Leva ESTA aba para o WhatsApp (plano B quando o navegador não deixa abrir outra aba).
+function goToWhatsApp(url){ window.location.href = url; }
+
 async function finalizarPedido(){
   if(submittingOrder) return; // already in flight — ignore extra clicks
   if(cart.length === 0) return;
@@ -149,15 +152,15 @@ async function finalizarPedido(){
     if(waWin && !waWin.closed){
       waWin.location.href = whatsappUrl;               // aba já aberta no clique: só manda para o WhatsApp
     } else {
-      window.open(whatsappUrl, '_blank');              // plano B (pode ser bloqueado — o botão abaixo resolve)
+      // O navegador não deixou abrir outra aba (pop-up bloqueado). Em vez de ficar parado, depois de
+      // mostrar "Pedido registrado" leva ESTA aba para o WhatsApp — isso nenhum bloqueador impede.
+      setTimeout(function(){ goToWhatsApp(whatsappUrl); }, 1800);
     }
 
     // show a confirmation screen instead of silently closing the modal —
     // if the WhatsApp tab didn't open (common on iOS Safari) the customer
     // still sees their order was saved and gets a button to retry it
     showCheckoutSuccess(orderNumber, whatsappUrl);
-    const successBtn = document.getElementById('successWhatsBtn');
-    if(successBtn) successBtn.textContent = 'Abrir o WhatsApp e enviar o pedido';
 
     // reset the cart (and coupon) for a clean next visit
     cart = [];

@@ -216,6 +216,9 @@ produto, personalizados ou um https://), ordem e visível/oculto. A imagem você
 escolhe entre as fotos que o site já tem; enviar foto nova é opcional. Sem
 nenhum slide visível, o carrossel some da home. Se você citar preço no texto do
 slide, atualize quando o preço mudar.
+Marcando **"Slide só com imagem"**, o slide mostra só a arte (com 1600×700 pixels, o
+texto já faz parte da imagem) e não escreve título nem frase por cima. As artes do
+Natal (`assets/images/natal-slide-1..5.jpg`) usam esse modo.
 
 **Pedidos:** no detalhe do pedido, **"Falar com a cliente"** abre o WhatsApp
 com mensagem pronta (cobrar Pix, pagamento recebido, em preparação, enviado

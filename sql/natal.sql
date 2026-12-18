@@ -1,5 +1,5 @@
 -- ==========================================================================
--- Pérolas de Maria — PROMOÇÃO DE NATAL: cupom NATAL + slide no carrossel
+-- Pérolas de Maria — PROMOÇÃO DE NATAL: cupom NATAL + 5 artes no carrossel
 -- ==========================================================================
 -- Rodar em: Supabase → SQL Editor → New query → colar tudo → Run.
 -- Pode rodar de novo sem problema (atualiza os preços, não duplica nada).
@@ -279,11 +279,21 @@ insert into public.coupon_prices (coupon_code, product_id, promo_price) values
   ('NATAL', 'personalizado-perolas',    24.90)    -- de 29,90
 on conflict (coupon_code, product_id) do update set promo_price = excluded.promo_price;
 
--- 3) slide da promoção no carrossel da home (aparece primeiro; só cria se ainda não existir).
--- A imagem assets/images/natal-promo.jpg vem junto no zip do projeto.
-insert into public.carousel_slides (sort_order, image_url, eyebrow, title, text, cta_text, link)
-select 5, 'assets/images/natal-promo.jpg', '✦ Promoção de Natal', 'Cupom NATAL',
-       'Preços especiais em todos os produtos — até 31/12', 'Ver produtos →', '#produtos'
-where not exists (select 1 from public.carousel_slides where image_url = 'assets/images/natal-promo.jpg');
+-- 3) carrossel da home: 5 artes (só imagem) na frente dos outros slides:
+--    destaque, 3 de preços e "como usar o cupom". As imagens vêm junto no zip.
+alter table public.carousel_slides add column if not exists image_only boolean not null default false;
+
+delete from public.carousel_slides where image_url = 'assets/images/natal-promo.jpg';   -- versão anterior do slide
+
+insert into public.carousel_slides (sort_order, image_url, title, link, image_only)
+select v.ord, v.img, v.t, '#produtos', true
+from (values
+  (1, 'assets/images/natal-slide-1.jpg', 'Cupom NATAL: preços especiais em todos os produtos'),
+  (2, 'assets/images/natal-slide-2.jpg', 'Cupom NATAL: Terço de Corrente, Imagem, Terço N. S. Aparecida e Emborrachado'),
+  (3, 'assets/images/natal-slide-3.jpg', 'Cupom NATAL: Terço Infantil, Terço de Pulso, Pulseira de São Bento e Madeira'),
+  (4, 'assets/images/natal-slide-4.jpg', 'Cupom NATAL: Santinha, Chaveiro e Terços personalizados'),
+  (5, 'assets/images/natal-slide-5.jpg', 'Como usar o cupom NATAL: finalizar o pedido e digitar NATAL no campo Cupom')
+) as v(ord, img, t)
+where not exists (select 1 from public.carousel_slides c where c.image_url = v.img);
 
 commit;

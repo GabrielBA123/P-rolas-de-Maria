@@ -19,6 +19,10 @@
 
   function slideHtml(s){
     var external = /^https:\/\//.test(s.link) && s.link.indexOf('perolas-de-maria') === -1;
+    if(s.image_only){          // arte pronta: só a imagem (o título vira a descrição para leitores de tela)
+      return '<a class="carousel-slide is-art" href="' + esc(safeLink(s.link)) + '"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' +
+        '<img src="' + esc(PDMRender.imgUrl(s.image_url)) + '" alt="' + esc(s.title) + '"></a>';
+    }
     return '<a class="carousel-slide" href="' + esc(safeLink(s.link)) + '"' + (external ? ' target="_blank" rel="noopener"' : '') + '>' +
       '<img src="' + esc(PDMRender.imgUrl(s.image_url)) + '" alt="' + esc(s.title) + '">' +
       '<div class="carousel-overlay">' +

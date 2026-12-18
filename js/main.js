@@ -764,8 +764,20 @@ function showCheckoutSuccess(orderNumber, whatsappUrl){
   successView.style.display = 'block';
   document.getElementById('successOrderNumber').textContent = orderNumber;
 
+  // O botão é um LINK de verdade (<a target="_blank">), não um window.open: o clique do cliente
+  // num link nunca é barrado pelo bloqueador de pop-ups do navegador.
   var successBtn = document.getElementById('successWhatsBtn');
-  successBtn.onclick = function(){ window.open(whatsappUrl, '_blank'); };
+  if(successBtn.tagName !== 'A'){
+    var link = document.createElement('a');
+    link.id = 'successWhatsBtn';
+    link.className = successBtn.className;
+    successBtn.parentNode.replaceChild(link, successBtn);
+    successBtn = link;
+  }
+  successBtn.href = whatsappUrl;
+  successBtn.target = '_blank';
+  successBtn.rel = 'noopener';
+  successBtn.textContent = 'Abrir o WhatsApp e enviar o pedido';
   document.getElementById('successCloseBtn').onclick = closeCheckoutModal;
 }
 

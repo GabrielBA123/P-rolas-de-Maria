@@ -27,6 +27,7 @@ create table if not exists public.carousel_slides (
   created_at  timestamptz not null default now()
 );
 create index if not exists carousel_slides_sort_idx on public.carousel_slides (sort_order);
+alter table public.carousel_slides add column if not exists image_only boolean not null default false;   -- slide só com a arte (sem texto por cima)
 
 alter table public.carousel_slides enable row level security;
 
