@@ -2,15 +2,25 @@ name: Manter Supabase ativo
 
 on:
   schedule:
-    - cron: '0 12 */3 * *'   # a cada 3 dias, ao meio-dia (UTC)
+    - cron: '0 12 * * *'      # todos os dias, ao meio-dia (UTC)
   workflow_dispatch:          # permite rodar na mão pela aba Actions
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Consulta leve no banco
+      # Consulta a lista de produtos (a única tabela que o público pode ler).
+      # Antes o ping lia a tabela de pedidos, que desde a correção de segurança
+      # só o admin lê — por isso passou a dar erro (401) e não contava como uso.
+      - name: Consulta leve no banco (produtos)
         run: |
-          curl -fsS \
+          curl -fsS --retry 3 --retry-delay 10 \
             -H "apikey: sb_publishable_jzaLV-9q_ANf4bftlPOMtg_471J_g9g" \
-            "https://ldjubhvkkrxbpgrcdnid.supabase.co/rest/v1/orders?select=id&limit=1"
+            "https://ldjubhvkkrxbpgrcdnid.supabase.co/rest/v1/products?select=slug&limit=1"
+
+      # Confere se o site em si responde (o sitemap é gerado a partir do banco).
+      # Se isto falhar, o GitHub te manda e-mail avisando que algo está errado.
+      - name: Confere se o site está no ar
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 -o /dev/null \
+            "https://perolas-de-maria.vercel.app/sitemap.xml"

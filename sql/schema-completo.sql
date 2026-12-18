@@ -1005,6 +1005,7 @@ grant execute on function public.get_coupon(text) to anon, authenticated;
 --    - produtos com entremeio: o entremeio é obrigatório
 --    - terços personalizados: preço calculado aqui pelas mesmas regras do site
 --      (6mm R$ 19,90 / com nome R$ 22,90 · 8mm R$ 24,90 / com nome R$ 26,90 · só pérolas R$ 29,90)
+--      e o cupom também vale neles, por faixa de preço (veja "personalizado-..." em coupon_prices)
 --    - cupom: preço promocional por produto (tabela coupon_prices), como antes
 --    Compatível com o site antigo: o código do carrinho ("santinha-aparecida",
 --    "terco-infantil-azul", "terco-emb-verde-militar--sao-bento") é resolvido aqui.
@@ -1047,6 +1048,7 @@ declare
   v_details      jsonb;
   v_tipo         text;
   v_nome         text;
+  v_ckey         text;
 begin
   if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'O pedido precisa ter ao menos um item.';
@@ -1167,6 +1169,14 @@ begin
       end if;
       if v_price is null then
         raise exception 'Item personalizado inválido.';
+      end if;
+      -- cupom em personalizado: preço por faixa (personalizado-6mm, -6mm-nome, -8mm, -8mm-nome, -perolas)
+      if v_code <> '' then
+        v_ckey := case when v_tipo = 'perolas' then 'personalizado-perolas'
+                       else 'personalizado-' || (v_item->'details'->>'tamanho') || case when v_nome is null then '' else '-nome' end end;
+        select cp.promo_price into v_promo
+          from public.coupon_prices cp
+          where cp.coupon_code = v_code and cp.product_id = v_ckey;
       end if;
       v_name := coalesce(nullif(trim(v_item->>'product_name'), ''), 'Terço personalizado');
       v_details := v_item->'details';

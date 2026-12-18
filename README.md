@@ -50,6 +50,7 @@ perolas-app/
 │   ├── schema.sql             → tudo para criar o banco do zero (= schema-completo.sql)
 │   ├── catalogo.sql           → só a parte do catálogo (para banco que já existe)
 │   ├── extras.sql             → carrossel editável
+│   ├── natal.sql              → promoção de Natal (cupom NATAL + slide), até 31/12/2026
 │   └── historico/             → migrações antigas (já aplicadas, não rode de novo)
 ├── vercel.json                → endereços, redirecionamentos antigos e segurança
 └── README.md                  → este arquivo
@@ -195,6 +196,9 @@ pedidos.
 **Cupons** (aba **Cupons**): código, ativo/desativado, validade (até o fim do
 dia) e o **preço especial de cada produto**. Um cupom novo funciona na hora.
 Em produto com opções, o cupom vale para todas as opções.
+Os **terços personalizados** também entram: na lista de produtos do cupom aparecem
+como "Terço personalizado 6mm", "6mm com nome", "8mm", "8mm com nome" e "só de
+pérolas" (preço por faixa, já que cada terço montado é único).
 
 **Vendas** (aba **Vendas**): escolha o período (este mês, mês passado, 7/30/90
 dias, este ano, tudo) e veja faturamento, pedidos, ticket médio, itens

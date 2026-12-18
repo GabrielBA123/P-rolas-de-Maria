@@ -11,6 +11,16 @@ let cupProducts = [];      // produtos disponíveis para escolher no cupom
 let cupLoaded = false;
 let cupDraft = null;
 
+// Terços personalizados (montados no configurador do site): o cupom vale por faixa de preço.
+// Os preços normais são os do configurador (js/main.js) e do pedido (create_order no SQL).
+const CUP_CUSTOM = [
+  { slug: 'personalizado-6mm',       name: 'Terço personalizado 6mm',            price: 19.90 },
+  { slug: 'personalizado-6mm-nome',  name: 'Terço personalizado 6mm com nome',   price: 22.90 },
+  { slug: 'personalizado-8mm',       name: 'Terço personalizado 8mm',            price: 24.90 },
+  { slug: 'personalizado-8mm-nome',  name: 'Terço personalizado 8mm com nome',   price: 26.90 },
+  { slug: 'personalizado-perolas',   name: 'Terço personalizado só de pérolas',  price: 29.90 }
+];
+
 /* ---------- carregar ---------- */
 async function loadCoupons(){
   const [c, p] = await Promise.all([
@@ -19,7 +29,7 @@ async function loadCoupons(){
   ]);
   if(c.error || p.error){ console.error(c.error || p.error); showToast('Erro ao carregar os cupons.'); return; }
   cupList = c.data || [];
-  cupProducts = p.data || [];
+  cupProducts = (p.data || []).concat(CUP_CUSTOM.map(function(x){ return { slug: x.slug, name: x.name, price: x.price, product_variants: [] }; }));
   cupLoaded = true;
   renderCoupons();
 }

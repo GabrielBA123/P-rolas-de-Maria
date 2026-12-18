@@ -550,7 +550,15 @@ function slugify(t){
 }
 
 // endereço (slug) do produto de um item do carrinho — é a chave dos preços do cupom
-function couponKey(item){ return item.slug || String(item.id).split('--')[0]; }
+// Terços personalizados entram por faixa de preço: personalizado-6mm, -6mm-nome, -8mm, -8mm-nome, -perolas.
+function couponKey(item){
+  var d = item.customDetails;
+  if(String(item.id).indexOf('custom-') === 0 && d){
+    if(d.tipo === 'perolas') return 'personalizado-perolas';
+    return 'personalizado-' + d.tamanho + (d.nomePersonalizado ? '-nome' : '');
+  }
+  return item.slug || String(item.id).split('--')[0];
+}
 
 // preço unitário do item considerando o cupom aplicado (nunca maior que o normal)
 function couponUnitPrice(item){
